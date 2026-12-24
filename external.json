@@ -1,0 +1,20 @@
+[
+  {
+    "name": "first-reply",
+    "description": "Right click a message to jump to the first reply it got",
+    "platform": "desktop",
+    "url": "https://raw.githubusercontent.com/9at00/sunbird-plugins/main/plugins/first-reply.js"
+  },
+  {
+    "name": "message-vault",
+    "description": "Save any message with a right click, and find it again with /saved. Kept only on this computer",
+    "platform": "desktop",
+    "url": "https://raw.githubusercontent.com/9at00/sunbird-plugins/main/plugins/message-vault.js"
+  },
+  {
+    "name": "people-notes",
+    "description": "Write a private note on anyone with a right click, and find everyone again with /people. Kept only on this computer",
+    "platform": "desktop",
+    "url": "https://raw.githubusercontent.com/9at00/sunbird-plugins/main/plugins/people-notes.js"
+  }
+]
