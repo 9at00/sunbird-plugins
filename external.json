@@ -1,5 +1,11 @@
 [
   {
+    "name": "copy-quote",
+    "description": "Right click a message to copy it as a quote with who said it, when, and a link",
+    "platform": "desktop",
+    "url": "https://raw.githubusercontent.com/9at00/sunbird-plugins/main/plugins/copy-quote.js"
+  },
+  {
     "name": "first-reply",
     "description": "Right click a message to jump to the first reply it got",
     "platform": "desktop",
@@ -16,5 +22,11 @@
     "description": "Write a private note on anyone with a right click, and find everyone again with /people. Kept only on this computer",
     "platform": "desktop",
     "url": "https://raw.githubusercontent.com/9at00/sunbird-plugins/main/plugins/people-notes.js"
+  },
+  {
+    "name": "snippets",
+    "description": "Keep the texts you often paste, and copy any of them from /snippets",
+    "platform": "desktop",
+    "url": "https://raw.githubusercontent.com/9at00/sunbird-plugins/main/plugins/snippets.js"
   }
 ]

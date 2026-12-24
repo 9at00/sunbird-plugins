@@ -1,5 +1,5 @@
 // @description Save any message with a right click, and find it again with /saved. Kept only on this computer
-// @version 1.0.0
+// @version 1.0.1
 // @author 9at & Claude
 // @permissions gateway
 // @platform desktop
@@ -8,6 +8,16 @@
 (() => {
   const LIMIT = 200;
   const SHOWN = 25;
+  // The server a channel is in, or null for a DM. phoenix.here() leaves it out on some builds
+  async function guildOf(channel) {
+    const [row] = await phoenix.stores.sql("SELECT k FROM channels WHERE k LIKE ?", `%:${String(channel).padStart(20, "0")}`);
+    return row ? row.k.split(":")[0].replace(/^0+/, "") || null : null;
+  }
+
+  async function jump(one) {
+    phoenix.ui.openUrl(`discord://-/channels/${(await guildOf(one.channel)) ?? "@me"}/${one.channel}/${one.id}`);
+  }
+
   const all = () => phoenix.storage.get("messages") ?? []; // newest first
   let panel = null;
   let filter = "";
@@ -33,7 +43,7 @@
       rows.push({
         type: "buttons",
         buttons: [
-          { label: "Jump", primary: true, onPress: () => phoenix.ui.openUrl(`discord://-/channels/${one.guild ?? "@me"}/${one.channel}/${one.id}`) },
+          { label: "Jump", primary: true, onPress: () => jump(one) },
           { label: "Copy", onPress: () => (phoenix.ui.copy(one.text), phoenix.ui.toast("Copied")) },
           { label: "Remove", danger: true, onPress: () => change(all().filter((other) => other.id !== one.id)) },
         ],
@@ -58,12 +68,10 @@
     if (!message) return phoenix.ui.toast("That message is not loaded yet");
     if (all().some((one) => one.id === message.id)) return phoenix.ui.toast("Already saved");
     if (all().length >= LIMIT) return phoenix.ui.toast(`Full: ${LIMIT} messages. Remove some with /saved`);
-    const here = phoenix.here();
     change([
       {
         id: message.id,
         channel: message.channel_id,
-        guild: message.guild_id ?? (here.channelId === message.channel_id ? here.guildId : null),
         author: message.author?.global_name || message.author?.username || "Unknown",
         date: String(message.timestamp ?? "").slice(0, 10),
         text: textOf(message),
