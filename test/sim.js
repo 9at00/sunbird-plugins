@@ -94,6 +94,77 @@ const tests = {
     await settle();
     assert.deepEqual(w.toasts, ["No reply among the loaded messages"]);
   },
+  async "first-message"(w) {
+    chats(w, 250);
+    assert(!w.menu["First message"].user.visible({ id: "7" })); // a DM started since shows from the next time
+    await settle();
+    assert(w.menu["First message"].user.visible({ id: "7" }) && !w.menu["First message"].user.visible({ id: "8" }));
+    w.menu["First message"].user.onPress({ id: "7" });
+    await settle();
+    assert.equal(w.opened, "discord://-/channels/@me/50/1000");
+    w.menu["First message"].channel.onPress({ id: "5" });
+    await settle();
+    assert.equal(w.opened, "discord://-/channels/9/5/1000");
+    w.opened = null;
+    w.here = {};
+    assert.equal(w.commands.first.execute("", { channelId: "5" }), undefined);
+    await settle();
+    assert.equal(w.opened, "discord://-/channels/9/5/1000");
+    w.here = { channelId: "5" };
+    w.answer = () => reply([]);
+    w.commands.first.execute();
+    await settle();
+    w.answer = () => ({ ok: false, status: 403 });
+    w.commands.first.execute();
+    await settle();
+    assert.deepEqual(w.toasts, ["This chat has no messages", "Discord does not let you read this chat"]);
+  },
+  async "first-message, without a channel menu"(w) {
+    assert(w.commands.first && w.menu["First message"].user);
+  },
+  async "chat-keeper"(w) {
+    const history = chats(w, 250);
+    const saved = () => JSON.parse(w.kept["chat:50"]);
+    const save = async () => (w.menu["Save chat"].user.onPress({ id: "7" }), await settle());
+    const complete = () => assert.deepEqual(saved().messages.map(([id]) => id), history.map((one) => one.id));
+    w.menu["Save chat"].user.visible({ id: "7" });
+    await settle();
+    // Stopped after the first page, then carried on
+    w.onSleep = () => w.press("Stop");
+    await save();
+    assert.equal(saved().done, false);
+    assert.equal(saved().messages.length, 200);
+    w.onSleep = null;
+    await save();
+    assert.equal(saved().done, true);
+    complete();
+    // Only what is new is fetched, through a rate limit
+    history.push(message("1250", "newest one"));
+    const { answer } = w;
+    w.answer = () => ((w.answer = answer), { ok: false, status: 429, json: () => ({ retry_after: 1 }) });
+    w.asked.length = 0;
+    await save();
+    assert.equal(w.asked.length, 2);
+    complete();
+    assert.equal(w.panels.length, 1);
+    assert.equal(w.panels[0].title, "Sam (251)");
+    assert.equal(w.texts().at(-1), "newest one");
+    w.press("Oldest");
+    assert.equal(w.texts()[0], "text 0");
+    w.panels[0].sections[0].onInput("TEXT 24");
+    assert.equal(w.texts().length, 11);
+    w.commands.chats.execute();
+    w.press("Copy all");
+    assert.equal(w.copied.split("\n").length, 251);
+    w.press("Remove");
+    assert.deepEqual(w.texts(), ["Right click a chat and pick Save chat."]);
+    // A chat it may not read leaves nothing behind
+    w.answer = () => ({ ok: false, status: 403 });
+    await save();
+    assert.equal(w.toasts.at(-1), "Could not save: Discord answered 403");
+    assert.deepEqual([w.kept, w.panels.length], [{}, 0]);
+    w.error = undefined;
+  },
   async "copy-quote"(w) {
     w.actions["Copy quote"].onPress({ message: message("10", "one\ntwo") });
     await settle();
@@ -111,6 +182,21 @@ const tests = {
     assert.deepEqual([w.texts(), w.toasts], [[], ["Write something first", "Copied"]]);
   },
 };
+
+const reply = (value) => ({ ok: true, status: 200, json: () => value });
+
+// A DM with Sam and a server channel, both holding `count` messages
+function chats(w, count) {
+  w.put("users", pad("7"), { username: "sam", global_name: "Sam" });
+  w.put("channels", `${pad(0)}:${pad(50)}`, { id: "50", type: 1, recipient_ids: ["7"] });
+  const history = Array.from({ length: count }, (_, at) => message(String(1000 + at), `text ${at}`));
+  w.answer = (path) => {
+    const query = Object.fromEntries(path.split("?")[1].split("&").map((one) => one.split("=")));
+    if (query.after) return reply(history.slice(0, query.limit));
+    return reply(history.filter((one) => !query.before || Number(one.id) < Number(query.before)).slice(-query.limit).reverse());
+  };
+  return history;
+}
 
 (async () => {
   for (const [name, test] of Object.entries(tests)) {

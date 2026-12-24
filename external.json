@@ -1,9 +1,21 @@
 [
   {
+    "name": "chat-keeper",
+    "description": "Right click a chat to save all of it on this computer, then read, search and copy it with /chats",
+    "platform": "desktop",
+    "url": "https://raw.githubusercontent.com/9at00/sunbird-plugins/main/plugins/chat-keeper.js"
+  },
+  {
     "name": "copy-quote",
     "description": "Right click a message to copy it as a quote with who said it, when, and a link",
     "platform": "desktop",
     "url": "https://raw.githubusercontent.com/9at00/sunbird-plugins/main/plugins/copy-quote.js"
+  },
+  {
+    "name": "first-message",
+    "description": "Right click a chat to jump to the very first message in it, or use /first in an open one",
+    "platform": "desktop",
+    "url": "https://raw.githubusercontent.com/9at00/sunbird-plugins/main/plugins/first-message.js"
   },
   {
     "name": "first-reply",
