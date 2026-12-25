@@ -40,14 +40,5 @@
     "description": "Keep the texts you often paste, and copy any of them from /snippets",
     "platform": "desktop",
     "url": "https://raw.githubusercontent.com/9at00/sunbird-plugins/main/plugins/snippets.js"
-  },
-  {
-    "name": "voice-replay",
-    "version": "1.0.0",
-    "description": "Saves the last seconds of your voice channel to a file, with a button or a shortcut",
-    "platform": "windows",
-    "format": "wasm",
-    "url": "https://raw.githubusercontent.com/9at00/sunbird-plugins/main/plugins/voice-replay.wasm",
-    "sha256": "34e71515272449e8c3377d163e385906e35e704ed2fca3ae02cadc149d35c6de"
   }
 ]
